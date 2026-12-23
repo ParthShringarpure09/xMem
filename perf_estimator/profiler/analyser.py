@@ -249,10 +249,14 @@ class IterationData:
     ) -> List[Dict[str, Any]]:
         """Summarise layer memory, optionally adding long-lived untagged blocks.
 
-        The supplementary accounting follows the same allocation selection
-        used in our CPU/GPU validation notebooks. The default preserves xMem's
-        original layer summary. The lifetime rule is a heuristic; passing it
-        does not establish that autograd saved the selected allocation.
+        The default preserves xMem's original layer summary. With
+        ``include_untagged``, allocations owned by no named layer are added
+        under one ``UNTAGGED`` entry if they were created during the iteration,
+        before the optimiser step, and either live longer than
+        ``lifetime_fraction`` of the iteration or have no observed free event.
+
+        The rule is a heuristic: selecting an allocation does not establish
+        that autograd saved it or that it contributes to peak GPU memory.
         """
         layer_dict = []
         for name, layer in self.get_layers().items():
@@ -299,7 +303,7 @@ class IterationData:
             for block in entry["forward_memory"] + entry["backward_memory"]
         }
         # Also exclude allocations owned by a named layer but filtered from
-        # its summary, matching the exclusion used in our notebook analysis.
+        # its summary, preserving its treatment of temporary memory.
         for layer in self.get_layers().values():
             accounted_for.update(key(block) for block in layer.forward_memory)
             accounted_for.update(key(block) for block in layer.backward_memory)
@@ -325,7 +329,7 @@ class IterationData:
             if block.free_time is None or (block.free_time - block.alloc_time) > cutoff
         ]
         if selected:
-            # Keep the same synthetic group as our validated notebook.
+            # Group the selected blocks under one synthetic entry.
             # Its effect on CUDA reserved-memory estimation needs further study.
             layer_dict.append(
                 {

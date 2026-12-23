@@ -1,5 +1,10 @@
 # 🧮 XMem: A Cross-Architecture GPU Memory Estimator
 
+> [!NOTE]
+> This branch extends xMem with an optional, experimental **10% lifetime rule** for allocations that belong to no named
+> layer. It is off by default. Jump to [How to Run with the 10% Rule](#how-to-run-with-the-10-rule) or
+> [Credits](#credits).
+
 > [!Important]
 > The current version is still in prototype. Due to the unoptimized code, it may take a longer execution time.
 
@@ -266,22 +271,10 @@ NOTES
     The profiling file is used as an input to the main.py to estimate the peak memory usage of the model.
     Ensure that you run a profiler job on Linux.
     Option -m is mandatory if option -i is set to True.
-    --untagged and --lifetime_fraction are experimental; see below.
+    --untagged and --lifetime_fraction are experimental; see "How to Run with the 10% Rule".
 ```
 
-#### Experimental: Lifetime-Based Accounting of Untagged Allocations
-
-By default, xMem only counts allocations that belong to a named layer. With `--untagged=True`, the Analyzer
-also counts allocations that no named layer owns, if they are created before the optimiser step and live longer than
-`--lifetime_fraction` of the profiled iteration (default 0.1, i.e. the "10% rule"). Allocations whose free event is
-never observed are also counted. Selected blocks go into one extra `UNTAGGED` group.
-
-```shell
-python main.py ./examples/convnext-base-batch130.json -b 130 -g 8 --untagged=True --lifetime_fraction=0.1
-```
-
-This is a heuristic: passing the lifetime rule does not prove an allocation is an activation saved by autograd. Leaving
-the flag off keeps the original xMem behaviour.
+To count long-lived untagged allocations, see [How to Run with the 10% Rule](#how-to-run-with-the-10-rule).
 
 #### 🚀Quick Example - OOM Example
 
@@ -349,6 +342,88 @@ Estimated result is saved in examples/xMem-result-facebook-opt-125m-batch34.json
 ```
 
 
+
+## How to Run with the 10% Rule
+
+> [!NOTE]
+> This is an experimental extension developed in this branch. It is not part of the published version of xMem.
+
+**1. Get this branch**
+
+```shell
+git clone -b lifetime-rule-final https://github.com/ParthShringarpure09/xMem.git
+cd xMem
+```
+
+**2. Install the requirements** by following [Installation](#-installation), then set the path:
+
+```shell
+export PYTHONPATH="$(pwd)"
+```
+
+**3. Run the original xMem, then run it with the rule**
+
+```shell
+# Original accounting (default)
+python main.py ./examples/convnext-base-batch130.json -b 130 -g 8
+
+# With the 10% rule
+python main.py ./examples/convnext-base-batch130.json -b 130 -g 8 --untagged=True --lifetime_fraction=0.1
+```
+
+Both runs write to `examples/xMem-result-convnext-base-batch130.json`, so copy the first result before the second run.
+
+**4. Compare the results**
+
+| Estimate            | Original        | With the rule   | Change             |
+|---------------------|----------------:|----------------:|-------------------:|
+| Peak tensor memory  | 5,326,144,000 B | 5,367,249,920 B | +39.2 MiB (+0.77%) |
+| Peak segment memory | 5,607,784,448 B | 5,658,116,096 B | +48.0 MiB (+0.90%) |
+
+These values show how the estimate changes, not whether it becomes more accurate.
+
+**Transformer models** also need the model name:
+
+```shell
+python main.py ./examples/facebook-opt-125m-batch34.json -b 34 -g 12 -m 'facebook/opt-125m' -i --untagged=True
+```
+
+### Options
+
+| Option                      | Default | Meaning                                                                |
+|-----------------------------|---------|------------------------------------------------------------------------|
+| `-u`, `--untagged`          | `False` | Turns the rule on                                                      |
+| `-l`, `--lifetime_fraction` | `0.1`   | Minimum lifetime as a fraction of the iteration (above 0, at most 1)   |
+
+### How it works
+
+The Analyzer attributes memory blocks to named model layers. Allocations made outside a named layer, for example by a
+direct call to `torch.cat`, may be missing from this layer summary and therefore from the estimate. (Batch data and
+optimiser state are handled separately.)
+
+With the rule on, the Analyzer also counts allocations that no named layer owns, if they are created during the profiled
+iteration, before the optimiser step, and either:
+
+- live longer than `--lifetime_fraction` of the iteration; or
+- have no free event in the trace.
+
+Selected blocks are added as one extra `UNTAGGED` group.
+
+### Accuracy and limitations
+
+A notebook implementation of the same rule was compared with GPU measurements on an NVIDIA Tesla T4, using five workloads
+of a randomly initialised, four-layer OPT-style Transformer:
+
+| Mean absolute percentage error | Original | With the rule |
+|--------------------------------|---------:|--------------:|
+| Tensor memory                  |    5.10% |         1.15% |
+| Reserved (segment) memory      |    4.97% |         6.18% |
+
+- The rule improved tensor-memory estimates but worsened reserved-memory estimates, so it is not an overall improvement.
+- CPU lifetime is only a proxy for GPU memory relevance. Selecting an allocation does not prove that autograd saved it, or
+  that it contributes to peak GPU memory.
+- The 10% default has not been shown to be optimal, and other architectures have not been evaluated against GPU
+  measurements.
 
 ## 🧹(Optional) Clean Up
 ```shell
@@ -599,6 +674,16 @@ Solution is Swap. You could create a large Swap file for your linux instead of R
 - [SchedTune Source Code](https://github.com/hadeelalbahar/SchedTune)
 - [LLMem Source Code](https://github.com/taehokim20/LLMem)
 - [ColossalAI-Version 0.3.0](https://github.com/hpcaitech/ColossalAI/tree/v0.3.0)
+
+# Credits
+
+- **xMem** was created by Jiabo Shi, Dimitrios Pezaros and Yehia Elkhatib. Please cite their paper (see
+  [Citation](#citation)) if you use this code. The original repository is
+  [Stone-ResearchLife/xMem](https://github.com/Stone-ResearchLife/xMem).
+- **The 10% lifetime rule** was developed by [Parth Shringarpure](https://github.com/ParthShringarpure09) during a research
+  internship at the University of Glasgow.
+- **Special thanks to [Dr Yehia Elkhatib](https://yelkhatib.github.io)**, School of Computing Science, University of
+  Glasgow, for his guidance throughout the internship.
 
 # Citation
 If you use our code, please cite us
