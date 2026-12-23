@@ -1,10 +1,10 @@
 # Experimental Plots
 
-## 1️⃣ Dependencies
+## 1. Dependencies
 
 Ensure all dependencies are installed, as shown in the [README](../README.md).
 
-# 2️⃣ Data Structure
+## 2. Data Structure
 
 The result data is consist of three parts:
 
@@ -15,7 +15,7 @@ The result data is consist of three parts:
 - `ShedtTune`: denotes the evaluation result by SchedTune, termed as `SchedTune`
 - `LLmem`: denotes the evaluation result by LLMem, termed as `LLMem`
 
-## Evaluation Result Structure
+### Evaluation Result Structure
 
 |          Field in JSON           |   Name in Dataframe   |            Symbol             |                                                                           Description                                                                            |
 | :------------------------------: | :-------------------: |:-----------------------------:| :--------------------------------------------------------------------------------------------------------------------------------------------------------------: |
@@ -32,16 +32,16 @@ The result data is consist of three parts:
 |              `None`              | `accurate_estimation` |          $C_{jde2}$           |                                                     Boolean indicating if the prediction for 1st validation                                                      |
 |              `None`              |     `save_memory`     |    $M^{\text{save}}_{jde}$    |                                                                The memory conserved by estimator                                                                 |
 
-# 3️⃣ Plotting
+## 3. Plotting
 
 We provided a Jupyter notebook in the repository to plot the experimental results. You can find the 
 notebook in the `plot` directory, named as [`Figures in Paper.ipynb`](Figures%20in%20Paper.ipynb)
 
-# 4️⃣ Output
+## 4. Output
 
 The figure in PDF format will be saved into your output folder with the name you typed in the `title` parameter.
 
-# 5️⃣ Our Results
+## 5. Results
 
 - ANOVA Result: `<project root>/plot/data/001-ANOVA`
 - Monte Carlo Result: `<project root>/plot/data/002-Monte Carlo`
