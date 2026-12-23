@@ -1,0 +1,3 @@
+alloc_us,alloc_time_absolute,size_bytes,size_MiB,operator,module_tag,original_summary,freed_in_trace,lifetime_us,end_us,untagged,long_lived,selected_by_rule,after_rule,decision,lifetime_display
+3375.362060546875,1904221058436.696,1048576,1.0,cat,NO TAG,False,True,2816.120849609375,6191.48291015625,True,True,True,True,ADDED BY 10% RULE,"2,816 µs"
+4202.05712890625,1904221059263.391,524288,0.5,add,NO TAG,False,True,277.120849609375,4479.177978515625,True,False,False,False,NOT ADDED,277 µs

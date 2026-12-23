@@ -237,6 +237,9 @@ of a randomly initialised, four-layer OPT-style Transformer:
 - The 10% default has not been shown to be optimal, and other architectures have not been evaluated against GPU
   measurements.
 
+The notebooks and result files behind these numbers are in
+[lifetime_rule_experiments/](lifetime_rule_experiments/README.md).
+
 ## Project Structure
 
 ```text
@@ -250,6 +253,7 @@ perf_estimator/         xMem estimator
     config.py           Settings
 examples/               Example CPU traces
 exp/                    Experiments and baselines (DNNMem, SchedTune, LLMem)
+lifetime_rule_experiments/  Notebooks and results for the 10% lifetime rule
 paper_container/        Docker image building code
 plot/                   Code and data for the figures in the paper
 docs/                   Experiment guide and design figures

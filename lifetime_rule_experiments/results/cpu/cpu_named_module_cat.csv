@@ -1,0 +1,2 @@
+alloc_us,alloc_time_absolute,size_bytes,size_MiB,operator,module_tag,original_summary,freed_in_trace,lifetime_us,end_us
+10735.135986328125,1904221283474.112,1048576,1.0,cat,Cat_0,True,True,4469.142822265625,15204.27880859375

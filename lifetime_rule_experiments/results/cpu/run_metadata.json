@@ -1,0 +1,17 @@
+{
+  "recorded_utc": "2026-10-23T13:14:07.498463+00:00",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.11.16",
+  "torch": "2.6.0",
+  "xmem_commit": "1ee4bd08dda277a6248abee5b6d40e0d6067efaa",
+  "model": "TinyNet (B=128, D=1024), SGD, MSELoss, float32",
+  "xmem_target_iteration": 2,
+  "step_duration_us": 13587.989990234375,
+  "lifetime_threshold_fraction": 0.1,
+  "threshold_us": 1358.7989990234375,
+  "original_summary_unique_allocation_bytes": 54026252,
+  "added_untagged_unique_allocation_bytes": 1048580,
+  "cat_exact_output_saved_for_backward": true,
+  "wrapped_cat_named_module_found": true,
+  "qualification": "CPU-only allocation-attribution analysis; does not measure GPU peak or change PyTorch tensor lifetimes."
+}

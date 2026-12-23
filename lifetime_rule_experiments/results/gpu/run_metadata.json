@@ -1,0 +1,54 @@
+{
+  "created_utc": "2026-10-23T15:02:07.712600+00:00",
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.18.0",
+  "python": "3.13.15",
+  "xmem_commit": "1ee4bd08dda277a6248abee5b6d40e0d6067efaa",
+  "model": "Random-initialized OPTForCausalLM: 4 layers, 768 hidden, 12 heads, FFN 3072, vocab 50272",
+  "model_is_pretrained_opt125m": false,
+  "dtype": "float32 (default)",
+  "optimizer": "AdamW(lr=1e-4)",
+  "warmup_steps": 2,
+  "measured_gpu_steps_per_configuration": 3,
+  "configuration_BxL": [
+    [
+      4,
+      64
+    ],
+    [
+      8,
+      64
+    ],
+    [
+      16,
+      64
+    ],
+    [
+      16,
+      128
+    ],
+    [
+      32,
+      128
+    ]
+  ],
+  "cpu_profiler_schedule": "wait=1, warmup=1, active=3; six total steps",
+  "xmem_iteration": 2,
+  "heuristic_fraction": 0.1,
+  "sensitivity_performed": true,
+  "sensitivity_thresholds_pct": [
+    5.0,
+    10.0,
+    20.0,
+    30.0
+  ],
+  "limitations": [
+    "CPU events are a proxy for GPU behaviour",
+    "CUDA reserved memory includes caching/fragmentation",
+    "one architecture and five inputs do not establish generalisation",
+    "selected CPU allocations are concurrently live, but their joint peak is not aligned to xMem's internal peak timestamp",
+    "a missing free event does not prove indefinite lifetime",
+    "xMem layer accounting is not GPU tensor deallocation"
+  ]
+}
